@@ -10,6 +10,10 @@
 
 Semua modul bisnis dibangun sebagai **Composer package mandiri** yang bisa di-install lintas project. Satu package, dipakai di mana pun.
 
+Model repository authoritative dijelaskan di `REPOSITORY_MODEL.md`. Root ini
+adalah collection/workspace; source package dan history tetap berada di
+repository standalone masing-masing.
+
 ---
 
 ## 2. Standar Ekosistem
@@ -24,7 +28,7 @@ Semua modul bisnis dibangun sebagai **Composer package mandiri** yang bisa di-in
 | Test framework | **Pest ^3.0** (wrapper PHPUnit, syntax `it()` / `expect()`) |
 | Test harness | Orchestra Testbench `^8 \| ^9 \| ^10` |
 | Repository | VCS GitHub (`https://github.com/mindofemanizer/MOE-Laravel-{Name}`) |
-| Total package | 23 |
+| Total package | 24 |
 
 > **Peringatan case-sensitivity:** Linux filesystem case-sensitive. Namespace `MOE\` akan gagal autoload di Linux meski PHP class name case-insensitive. SELALU pakai `Moe\`.
 
@@ -46,7 +50,8 @@ UTILITY (cross-cutting concerns)
 ├── moe/laravel-image-pipeline    → Image processing (preset-driven, queue-aware, watermark), Facade MoeImage
 ├── moe/laravel-notify            → Notification multi-channel
 ├── moe/laravel-task              → Task & assignment management
-└── moe/laravel-template          → Template management (email, dokumen, dll)
+├── moe/laravel-template          → Template management (email, dokumen, dll)
+└── moe/laravel-idempotency       → Idempotency middleware + storage (POST/PUT/PATCH aman di-retry)
 
 BUSINESS MODULES
 ├── moe/laravel-commerce          → Store, Product, Cart, Order, Invoice + Checkout
@@ -92,7 +97,8 @@ moe/laravel-core (base)
 ├── moe/laravel-foundation (depends: core, settings, profiles, auth)
 ├── moe/laravel-identifiers (depends: core)
 ├── moe/laravel-content-workflow (depends: core)
-└── moe/laravel-image-pipeline (depends: core)
+├── moe/laravel-image-pipeline (depends: core)
+└── moe/laravel-idempotency (standalone — tanpa dependency moe)
 ```
 
 > **Catatan:** Saat ini dependency di composer.json minimal (hanya ke `core`, kecuali commerce yang butuh inventory + shipping).
@@ -531,6 +537,7 @@ composer require moe/laravel-foundation:dev-main moe/laravel-finance:dev-main mo
 | `moe/laravel-notify` | https://github.com/mindofemanizer/MOE-Laravel-Notify | `Moe\Notify\NotifyServiceProvider` |
 | `moe/laravel-task` | https://github.com/mindofemanizer/MOE-Laravel-Task | `Moe\Task\TaskServiceProvider` |
 | `moe/laravel-template` | https://github.com/mindofemanizer/MOE-Laravel-Template | `Moe\Template\TemplateServiceProvider` |
+| `moe/laravel-idempotency` | https://github.com/mindofemanizer/MOE-Laravel-Idempotency | `Moe\Idempotency\IdempotencyServiceProvider` |
 
 ### Business Modules
 
