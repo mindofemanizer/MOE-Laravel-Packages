@@ -1,8 +1,8 @@
 # Strategi Package & Module — MOE Architecture
 
-**Versi:** 4.1  
+**Versi:** 4.2  
 **Status:** Active  
-**Terakhir diperbarui:** 2026-08-04
+**Terakhir diperbarui:** 2026-12-27
 
 ---
 
@@ -22,13 +22,13 @@ repository standalone masing-masing.
 |-------|-------|
 | Namespace PHP | `Moe\` (PascalCase, BUKAN `MOE\`) |
 | Branch default | `main` |
-| Constraint Composer | `dev-main` (Composer membaca = branch `main`) |
-| PHP | `^8.2` |
+| Constraint Composer | `^x.y` (rilis tag semver, mis. `^1.1.0`, `^2.0.0`); `dev-main` hanya untuk pengembangan lokal |
+| PHP | `^8.3` |
 | Illuminate | `^11 \| ^12 \| ^13` |
 | Test framework | **Pest ^3.0** (wrapper PHPUnit, syntax `it()` / `expect()`) |
-| Test harness | Orchestra Testbench `^8 \| ^9 \| ^10` |
+| Test harness | Orchestra Testbench `^9 \| ^10 \| ^11` |
 | Repository | VCS GitHub (`https://github.com/mindofemanizer/MOE-Laravel-{Name}`) |
-| Total package | 24 |
+| Total package | 26 (24 submodule di `.gitmodules` + `Access` dan `Webhooks` masih working copy lokal) |
 
 > **Peringatan case-sensitivity:** Linux filesystem case-sensitive. Namespace `MOE\` akan gagal autoload di Linux meski PHP class name case-insensitive. SELALU pakai `Moe\`.
 
@@ -41,6 +41,7 @@ INFRASTRUCTURE
 ├── moe/laravel-core              → Base contracts, traits, exceptions, BaseService
 ├── moe/laravel-settings          → Global key-value (typed, cached, encrypted-at-rest)
 ├── moe/laravel-profiles          → Per-user key-value (morph, typed fields, HasProfiles trait)
+├── moe/laravel-access            → Role & permission (RBAC): roles, permissions, Gate, middleware, Blade directives
 ├── moe/laravel-auth              → Livewire komponen (login, register, forgot/reset password)
 └── moe/laravel-foundation        → Meta-package: require Core+Settings+Profiles+Auth; middleware (SetLocale/MaintenanceMode); trait HasAccount
 
@@ -51,15 +52,16 @@ UTILITY (cross-cutting concerns)
 ├── moe/laravel-notify            → Notification multi-channel
 ├── moe/laravel-task              → Task & assignment management
 ├── moe/laravel-template          → Template management (email, dokumen, dll)
-└── moe/laravel-idempotency       → Idempotency middleware + storage (POST/PUT/PATCH aman di-retry)
+├── moe/laravel-idempotency       → Idempotency middleware + storage (POST/PUT/PATCH aman di-retry)
+└── moe/laravel-webhooks          → Outgoing webhooks: subscriber, HMAC-signed payload, retry/backoff, delivery log
 
 BUSINESS MODULES
 ├── moe/laravel-commerce          → Store, Product, Cart, Order, Invoice + Checkout
 ├── moe/laravel-inventory         → Inventory, InventoryMovement, InventoryService
 ├── moe/laravel-shipping          → Courier, Zone, CourierZoneRate, ShippingService
-├── moe/laravel-finance           → Wallet, WalletTransaction, WalletService, Payment, Refund
+├── moe/laravel-finance           → Wallet, WalletTransaction, WalletService (WalletProvider + WalletManager), Payment, Refund
 ├── moe/laravel-vendor-b2b        → Vendor, PurchaseOrder, VendorPayout + services
-├── moe/laravel-marketing         → CommissionLedger, Promo, Referral, Attribution + services
+├── moe/laravel-marketing         → CommissionLedger, Promo, Referral, Attribution + services (butuh Finance ^1.1 via WalletManagerInterface)
 ├── moe/laravel-hrm               → Employee, Department, Attendance, Payroll, Leave
 ├── moe/laravel-crm               → Contact, Segment, Lead, Activity
 ├── moe/laravel-invoice           → Invoice generation & management
@@ -81,7 +83,7 @@ moe/laravel-core (base)
 ├── moe/laravel-shipping (depends: core)
 ├── moe/laravel-commerce (depends: core, inventory, shipping)
 ├── moe/laravel-vendor-b2b (depends: core, inventory)
-├── moe/laravel-marketing (depends: core)
+├── moe/laravel-marketing (depends: core, finance ^1.1 — via WalletManagerInterface; commerce opsional via suggest)
 ├── moe/laravel-hrm (depends: core)
 ├── moe/laravel-crm (depends: core)
 ├── moe/laravel-invoice (depends: core)
@@ -98,11 +100,13 @@ moe/laravel-core (base)
 ├── moe/laravel-identifiers (depends: core)
 ├── moe/laravel-content-workflow (depends: core)
 ├── moe/laravel-image-pipeline (depends: core)
+├── moe/laravel-access (standalone — tanpa dependency moe)
+├── moe/laravel-webhooks (standalone — tanpa dependency moe)
 └── moe/laravel-idempotency (standalone — tanpa dependency moe)
 ```
 
-> **Catatan:** Saat ini dependency di composer.json minimal (hanya ke `core`, kecuali commerce yang butuh inventory + shipping).
-> Ke depan relasi antar-module via contract (Pasal 4.2) dan event (Pasal 4.3) tanpa hard dependency.
+> **Catatan:** Dependency di composer.json dijaga minimal dan mengikuti integration surface (contract/event).
+> Pengecualian yang disengaja: `moe/laravel-commerce` (core, inventory, shipping), `moe/laravel-marketing` (core, finance ^1.1 lewat `WalletManagerInterface`), dan `moe/laravel-foundation` (core, settings, profiles, auth). Referensi lintas modul wajib dideklarasikan di `require`/`suggest` dan tidak boleh menyentuh Model/Service modul lain secara langsung.
 
 ### 4.2 Contract Pattern
 
@@ -120,6 +124,10 @@ interface WalletProviderInterface
     public function debit(float $amount, string $type, ?string $description = null): WalletTransaction;
 }
 ```
+
+> Untuk wallet milik owner tertentu (mis. komisi marketing), gunakan `WalletManagerInterface`
+> (`walletFor(Model $owner): WalletProviderInterface`, `debitAllowNegative(...)`) yang tersedia sejak
+> Finance v1.1.0. `WalletProviderInterface` dipertahankan apa adanya untuk kompatibilitas wallet user login.
 
 ```php
 // moe/crm/src/Services/SegmentationService.php
@@ -212,6 +220,7 @@ MOE-Laravel-{Module}/
 namespace Moe\Finance;
 
 use Illuminate\Support\ServiceProvider;
+use Moe\Finance\Contracts\WalletManagerInterface;
 use Moe\Finance\Contracts\WalletProviderInterface;
 use Moe\Finance\Services\WalletService;
 
@@ -220,6 +229,7 @@ class FinanceServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(WalletProviderInterface::class, WalletService::class);
+        $this->app->singleton(WalletManagerInterface::class, WalletService::class);
     }
 
     public function boot(): void
@@ -255,11 +265,12 @@ class FinanceServiceProvider extends ServiceProvider
         }
     },
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "illuminate/support": "^11|^12|^13"
     },
     "require-dev": {
-        "orchestra/testbench": "^9.0",
+        "larastan/larastan": "^3.0",
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
         "pestphp/pest": "^3.0"
     },
     "config": {
@@ -286,7 +297,7 @@ class FinanceServiceProvider extends ServiceProvider
 
 ### 5.4 .gitignore Standard
 
-Semua 23 repo memakai `.gitignore` yang sama:
+Semua paket memakai `.gitignore` yang sama:
 
 ```gitignore
 /vendor/
@@ -306,7 +317,7 @@ Thumbs.db
 
 ### 5.5 Testing Standard — Pest
 
-Semua 23 package memakai **Pest ^3.0** sebagai test framework. Pest adalah wrapper di atas PHPUnit dengan syntax fungsional yang lebih ekspresif.
+Semua paket memakai **Pest ^3.0** sebagai test framework. Pest adalah wrapper di atas PHPUnit dengan syntax fungsional yang lebih ekspresif.
 
 #### tests/Pest.php
 
@@ -402,7 +413,7 @@ Semua tabel pakai prefix module untuk hindari conflict:
 ```php
 // moe/finance
 Schema::create('finance_wallets', function (Blueprint $table) { ... });
-Schema::create('finance_transactions', function (Blueprint $table) { ... });
+Schema::create('finance_wallet_transactions', function (Blueprint $table) { ... });
 
 // moe/crm
 Schema::create('crm_activities', function (Blueprint $table) { ... });
@@ -427,7 +438,7 @@ Setiap module punya config untuk override table name:
 return [
     'tables' => [
         'wallets' => 'finance_wallets',
-        'transactions' => 'finance_transactions',
+        'wallet_transactions' => 'finance_wallet_transactions',
     ],
 ];
 ```
@@ -490,32 +501,34 @@ Tambahkan repository VCS untuk setiap package yang dibutuhkan di `composer.json`
 Lalu:
 
 ```bash
-composer require moe/laravel-core:dev-main
-composer require moe/laravel-finance:dev-main
+composer require moe/laravel-core:^1.0 moe/laravel-finance:^1.1
 php artisan vendor:publish --provider="Moe\Finance\FinanceServiceProvider" --tag="finance-config"
 php artisan vendor:publish --provider="Moe\Finance\FinanceServiceProvider" --tag="finance-migrations"
 php artisan migrate
 ```
 
-> Lihat `prompt-integrasi-package.md` untuk daftar lengkap 23 package beserta tag publish dan urutan integrasi.
+> Pakai constraint tag semver (`^1.0`, `^1.1`, `^2.0`) agar update tidak melompati breaking change;
+> `dev-main` hanya untuk pengembangan lokal. Untuk paket yang butuh paket MOE lain, tambahkan juga
+> repository VCS paket tersebut (mis. Marketing membutuhkan Finance `^1.1`).
+> Lihat `prompt-integrasi-package.md` untuk urutan integrasi (daftar paket di sana masih perlu diselaraskan).
 
 ### 8.2 Contoh Kombinasi
 
 ```bash
 # App baru dengan Foundation (setting + profil + auth langsung siap)
-composer require moe/laravel-foundation:dev-main
+composer require moe/laravel-foundation:^1.0
 # Foundation otomatis narik: core, settings, profiles, auth
 
 # Toko saja
-composer require moe/laravel-core:dev-main moe/laravel-finance:dev-main moe/laravel-inventory:dev-main moe/laravel-commerce:dev-main
+composer require moe/laravel-core:^1.0 moe/laravel-finance:^1.1 moe/laravel-inventory:^1.0 moe/laravel-commerce:^1.0
 
 # Full platform (seperti KiosKit)
-composer require moe/laravel-foundation:dev-main moe/laravel-finance:dev-main moe/laravel-inventory:dev-main moe/laravel-shipping:dev-main moe/laravel-commerce:dev-main moe/laravel-vendor-b2b:dev-main moe/laravel-marketing:dev-main moe/laravel-crm:dev-main moe/laravel-hrm:dev-main
+composer require moe/laravel-foundation:^1.0 moe/laravel-finance:^1.1 moe/laravel-inventory:^1.0 moe/laravel-shipping:^1.0 moe/laravel-commerce:^1.0 moe/laravel-vendor-b2b:^1.0 moe/laravel-marketing:^2.0 moe/laravel-crm:^1.0 moe/laravel-hrm:^1.0
 ```
 
 ---
 
-## 9. Repository GitHub — 23 Package
+## 9. Repository GitHub — 24 Submodule
 
 ### Infrastructure
 
@@ -556,6 +569,9 @@ composer require moe/laravel-foundation:dev-main moe/laravel-finance:dev-main mo
 | `moe/laravel-subscription` | https://github.com/mindofemanizer/MOE-Laravel-Subscription | `Moe\Subscription\SubscriptionServiceProvider` |
 | `moe/laravel-multi-tenant` | https://github.com/mindofemanizer/MOE-Laravel-MultiTenant | `Moe\MultiTenant\MultiTenantServiceProvider` |
 
+> **Catatan:** `moe/laravel-access` dan `moe/laravel-webhooks` sudah ada sebagai working copy lokal
+> di root ini (total 26 paket), tetapi belum terdaftar sebagai submodule di `.gitmodules`.
+
 ---
 
 ## 10. Naming Convention
@@ -572,7 +588,7 @@ composer require moe/laravel-foundation:dev-main moe/laravel-finance:dev-main mo
 | View prefix | `{module}::` | `finance::wallet.index` |
 | Tag publish | `{module}-config`, `{module}-migrations`, `{module}-views` | `finance-config`, `finance-migrations` |
 | Branch | `main` | — |
-| Constraint | `dev-main` | — |
+| Constraint | `^x.y` (rilis tag semver) | `^1.1.0`, `^2.0.0` |
 
 ---
 
