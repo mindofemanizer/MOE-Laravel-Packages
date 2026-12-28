@@ -15,8 +15,8 @@ STANDAR EKOSISTEM MOE
 
 - Namespace PHP : Moe\  (PascalCase, BUKAN MOE\)
 - Branch default: main
-- Constraint    : dev-main  (Composer membaca dev-main = branch main)
-- PHP           : ^8.2
+- Constraint    : ^x.y (rilis tag semver, mis. ^1.0.0, ^1.1.0, ^2.0.0); dev-main hanya untuk pengembangan lokal
+- PHP           : ^8.3
 - Illuminate    : ^11 | ^12 | ^13
 
 Semua package butuh repository VCS di composer.json project:
@@ -31,7 +31,7 @@ php artisan migrate
 Catatan: tag publish TIDAK seragam antar package. Lihat kolom "Tag" di tiap package di bawah — pakai persis yang tertera.
 
 ═══════════════════════════════════════════════════════════════
-DAFTAR 23 PACKAGE MOE
+DAFTAR 26 PACKAGE MOE
 ═══════════════════════════════════════════════════════════════
 
 --- INFRASTRUCTURE ---
@@ -208,6 +208,27 @@ DAFTAR 23 PACKAGE MOE
     Migrasi  : ya
     Isi      : Multi-tenancy (tenant scoping, resolution).
 
+24. moe/laravel-idempotency
+    Repo     : MOE-Laravel-Idempotency
+    Provider : Moe\Idempotency\IdempotencyServiceProvider
+    Tag      : moe-idempotency-config, moe-idempotency-migrations
+    Migrasi  : ya
+    Isi      : Idempotency middleware + storage (POST/PUT/PATCH aman di-retry).
+
+25. moe/laravel-access
+    Repo     : MOE-Laravel-Access
+    Provider : Moe\Access\AccessServiceProvider
+    Tag      : moe-access-config, moe-access-migrations
+    Migrasi  : ya
+    Isi      : Role & permission (RBAC): roles, permissions, Gate, middleware, Blade directives.
+
+26. moe/laravel-webhooks
+    Repo     : MOE-Laravel-Webhooks
+    Provider : Moe\Webhooks\WebhooksServiceProvider
+    Tag      : moe-webhooks-config, moe-webhooks-migrations
+    Migrasi  : ya
+    Isi      : Outgoing webhooks: subscriber, HMAC-signed payload, retry/backoff, delivery log.
+
 ═══════════════════════════════════════════════════════════════
 URUTAN INTEGRASI YANG DISARANKAN
 ═══════════════════════════════════════════════════════════════
@@ -235,6 +256,9 @@ URUTAN INTEGRASI YANG DISARANKAN
 21. moe/laravel-task
 22. moe/laravel-template
 23. moe/laravel-multi-tenant
+24. moe/laravel-idempotency
+25. moe/laravel-access
+26. moe/laravel-webhooks
 
 (Beberapa package saling depend — baca composer.json tiap package kalau install gagal.)
 

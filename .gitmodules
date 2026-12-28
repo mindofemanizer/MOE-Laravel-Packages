@@ -70,3 +70,9 @@
 [submodule "MOE-Laravel-Idempotency"]
 	path = MOE-Laravel-Idempotency
 	url = https://github.com/mindofemanizer/MOE-Laravel-Idempotency.git
+[submodule "MOE-Laravel-Access"]
+	path = MOE-Laravel-Access
+	url = https://github.com/mindofemanizer/MOE-Laravel-Access.git
+[submodule "MOE-Laravel-Webhooks"]
+	path = MOE-Laravel-Webhooks
+	url = https://github.com/mindofemanizer/MOE-Laravel-Webhooks.git

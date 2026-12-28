@@ -6,7 +6,7 @@ the governance and integration workspace.
 
 ## Collection Role
 
-- The 24 package directories are Git submodules declared in `.gitmodules`.
+- The 26 package directories are Git submodules declared in `.gitmodules`.
 - A collection commit records the exact package commit to use; it does not
   replace the package repository's history.
 - Package source changes belong in the corresponding standalone repository.
@@ -17,7 +17,7 @@ the governance and integration workspace.
 
 ## Inventory Rule
 
-The authoritative Laravel inventory is the 24 entries in `.gitmodules`. The
+The authoritative Laravel inventory is the 26 entries in `.gitmodules`. The
 documentation tables and integration prompt must describe those same entries.
 The untracked `MOE-Laravel-Packages-Test/` directory is a local harness and is
 not part of the collection inventory.
