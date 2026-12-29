@@ -28,7 +28,7 @@ repository standalone masing-masing.
 | Test framework | **Pest ^3.0** (wrapper PHPUnit, syntax `it()` / `expect()`) |
 | Test harness | Orchestra Testbench `^9 \| ^10 \| ^11` |
 | Repository | VCS GitHub (`https://github.com/mindofemanizer/MOE-Laravel-{Name}`) |
-| Total package | 26 (semua terdaftar sebagai submodule di `.gitmodules`) |
+| Total package | 31 (semua terdaftar sebagai submodule di `.gitmodules`) |
 
 > **Peringatan case-sensitivity:** Linux filesystem case-sensitive. Namespace `MOE\` akan gagal autoload di Linux meski PHP class name case-insensitive. SELALU pakai `Moe\`.
 

@@ -31,7 +31,7 @@ php artisan migrate
 Catatan: tag publish TIDAK seragam antar package. Lihat kolom "Tag" di tiap package di bawah — pakai persis yang tertera.
 
 ═══════════════════════════════════════════════════════════════
-DAFTAR 26 PACKAGE MOE
+DAFTAR 31 PACKAGE MOE
 ═══════════════════════════════════════════════════════════════
 
 --- INFRASTRUCTURE ---
@@ -229,6 +229,41 @@ DAFTAR 26 PACKAGE MOE
     Migrasi  : ya
     Isi      : Outgoing webhooks: subscriber, HMAC-signed payload, retry/backoff, delivery log.
 
+27. moe/laravel-audit
+    Repo     : MOE-Laravel-Audit
+    Provider : Moe\Audit\AuditServiceProvider
+    Tag      : moe-audit-config, moe-audit-migrations
+    Migrasi  : ya
+    Isi      : Audit & activity log (old/new values, redaction, IP/UA, LogsActivity trait, audit:prune).
+
+28. moe/laravel-ads
+    Repo     : MOE-Laravel-Ads
+    Provider : Moe\Ads\AdsServiceProvider
+    Tag      : moe-ads-config, moe-ads-migrations
+    Migrasi  : ya
+    Isi      : Manajemen iklan/banner, placement, jadwal tayang, tracking impressions & clicks.
+
+29. moe/laravel-geo
+    Repo     : MOE-Laravel-Geo
+    Provider : Moe\Geo\GeoServiceProvider
+    Tag      : moe-geo-config, moe-geo-migrations
+    Migrasi  : ya
+    Isi      : Geolocation, perhitungan jarak Haversine, pencarian lokasi terdekat.
+
+30. moe/laravel-support
+    Repo     : MOE-Laravel-Support
+    Provider : Moe\Support\SupportServiceProvider
+    Tag      : moe-support-config, moe-support-migrations
+    Migrasi  : ya
+    Isi      : Helpdesk & tiket support (ticket, reply, status, prioritas, assignment).
+
+31. moe/laravel-chat
+    Repo     : MOE-Laravel-Chat
+    Provider : Moe\Chat\ChatServiceProvider
+    Tag      : moe-chat-config, moe-chat-migrations
+    Migrasi  : ya
+    Isi      : Realtime chat & messaging (private/group, participants, read receipt, hidden_by, events).
+
 ═══════════════════════════════════════════════════════════════
 URUTAN INTEGRASI YANG DISARANKAN
 ═══════════════════════════════════════════════════════════════
@@ -259,6 +294,11 @@ URUTAN INTEGRASI YANG DISARANKAN
 24. moe/laravel-idempotency
 25. moe/laravel-access
 26. moe/laravel-webhooks
+27. moe/laravel-audit
+28. moe/laravel-ads
+29. moe/laravel-geo
+30. moe/laravel-support
+31. moe/laravel-chat
 
 (Beberapa package saling depend — baca composer.json tiap package kalau install gagal.)
 

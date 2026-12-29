@@ -76,3 +76,18 @@
 [submodule "MOE-Laravel-Webhooks"]
 	path = MOE-Laravel-Webhooks
 	url = https://github.com/mindofemanizer/MOE-Laravel-Webhooks.git
+[submodule "MOE-Laravel-Audit"]
+	path = MOE-Laravel-Audit
+	url = https://github.com/mindofemanizer/MOE-Laravel-Audit.git
+[submodule "MOE-Laravel-Ads"]
+	path = MOE-Laravel-Ads
+	url = https://github.com/mindofemanizer/MOE-Laravel-Ads.git
+[submodule "MOE-Laravel-Geo"]
+	path = MOE-Laravel-Geo
+	url = https://github.com/mindofemanizer/MOE-Laravel-Geo.git
+[submodule "MOE-Laravel-Support"]
+	path = MOE-Laravel-Support
+	url = https://github.com/mindofemanizer/MOE-Laravel-Support.git
+[submodule "MOE-Laravel-Chat"]
+	path = MOE-Laravel-Chat
+	url = https://github.com/mindofemanizer/MOE-Laravel-Chat.git
